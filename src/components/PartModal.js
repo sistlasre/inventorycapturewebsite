@@ -66,6 +66,7 @@ const PartModal = ({ show, onHide, part: initialPart, allParts = [], currentPart
     { key: 'serialnumber', label: 'Serial No.'},
     { key: 'lotcode', label: 'Lot Code'},
     { key: 'notes', label: 'Notes'},
+    { key: 'location', label: 'New Location'},
     { key: 'ipn', label: 'IPN'},
     { key: 'ipnquantity', label: 'Internal QTY'},
     { key: 'ipnserial', label: 'Internal Serial No.'},

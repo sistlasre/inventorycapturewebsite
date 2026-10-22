@@ -96,6 +96,7 @@ const ProjectVerboseView = ({ isViewOnly = false }) => {
     { key: 'serialnumber', label: 'Serial No.'},
     { key: 'lotcode', label: 'Lot Code'},
     { key: 'notes', label: 'Notes' },
+    { key: 'location', label: 'New Location' },
     { key: 'partCreatorName', label: 'Created by' },
     { key: 'dateCreated', label: 'Captured' },
     { key: 'ipn', label: 'IPN'},

@@ -221,6 +221,7 @@ function AllPartsForProjectTableView({ isViewOnly = false }) {
     { key: 'lotcode', label: 'Lot Code'},
     // Manually provided notes
     { key: 'notes', label: 'Notes' },
+    { key: 'location', label: 'New Location' },
     { key: 'partCreatorName', label: 'Created by' },
     { key: 'dateCreated', label: 'Captured' },
     // Fields that are derived from IPN image uploads and manual content
@@ -253,6 +254,7 @@ function AllPartsForProjectTableView({ isViewOnly = false }) {
     'serialnumber',
     'lotcode',
     'notes',
+    'location',
     'ipn',
     'ipnquantity',
     'ipnserial',

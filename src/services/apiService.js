@@ -104,22 +104,38 @@ class ApiService {
     return this.api.get(`/project/${projectId}`);
   }
 
-  async getAllPartsForProject(projectId) {
+  async getAllPartsForProject(projectId, { includeImages = false } = {}) {
     // Fetch the non-parts project details (boxNames, locationTree, projectName, etc.)
     // in parallel with the paginated parts fetch below.
     const detailsPromise = this.api.get(`/project/${projectId}/details/v2`);
+    const imagesPromise = includeImages ? this.getProjectAuditImages(projectId) : Promise.resolve(null);
 
-    // Fetch all pages of parts, following lastEvaluatedKey until it is no longer returned.
-    let lastEvaluatedKey = null;
-    let allParts = [];
-    do {
-      const params = lastEvaluatedKey ? { lastEvaluatedKey: JSON.stringify(lastEvaluatedKey) } : {};
-      const partsResponse = await this.api.get(`/project/${projectId}/parts/v2`, { params });
-      allParts = allParts.concat(partsResponse.data.parts || []);
-      lastEvaluatedKey = partsResponse.data.lastEvaluatedKey || null;
-    } while (lastEvaluatedKey);
-
-    const detailsResponse = await detailsPromise;
+    const partsPromise = (async () => {
+      let lastEvaluatedKey = null;
+      const parts = [];
+      do {
+        const params = lastEvaluatedKey ? { lastEvaluatedKey } : {};
+        const response = await this.api.get(`/project/${projectId}/parts/v2`, { params });
+        parts.push(...(response.data.parts || []));
+        lastEvaluatedKey = response.data.lastEvaluatedKey || null;
+      } while (lastEvaluatedKey);
+      return parts;
+    })();
+    let [detailsResponse, allParts, images] = await Promise.all([detailsPromise, partsPromise, imagesPromise]);
+    if (images) {
+      const byPart = new Map();
+      images.forEach(image => {
+        if (!byPart.has(image.partId)) byPart.set(image.partId, []);
+        byPart.get(image.partId).push(image);
+      });
+      const order = { primary: 1, ipn_label: 2, supplemental: 3 };
+      allParts = allParts.map(part => ({
+        ...part,
+        images: (byPart.get(part.partId) || []).sort((a, b) =>
+          (order[a.imageType] || 4) - (order[b.imageType] || 4) || String(a.dateCreated || '').localeCompare(String(b.dateCreated || '')))
+          .map(image => image.url)
+      }));
+    }
     const details = detailsResponse.data || {};
     const boxNames = details.boxNames || {};
 
@@ -147,6 +163,20 @@ class ApiService {
 
   async createProject(projectData) {
     return this.api.post('/project/create', projectData);
+  }
+
+  async getProjectAuditImages(projectId) {
+    const images = [];
+    let cursor = null;
+    do {
+      const response = await this.api.get(`/project/${projectId}/parts/v2`, {
+        params: { view: 'images', ...(cursor ? { lastEvaluatedKey: cursor } : {}) }
+      });
+      if (!Array.isArray(response.data.images)) throw new Error('Audit image data is unavailable. Update the backend before using the new comparison page.');
+      images.push(...response.data.images);
+      cursor = response.data.lastEvaluatedKey || null;
+    } while (cursor);
+    return images;
   }
 
   async updateProject(projectId, projectData) {

@@ -549,13 +549,6 @@ const PartModal = ({ show, onHide, part: initialPart, allParts = [], currentPart
     return { variant, text };
   };
 
-  const getNetComponentsUrl = (mpn) => {
-    const baseUrl = "https://www.netcomponents.com/search/result?l=Begins&sb=Quantity&t=0&f=false&ps=true&pn1=";
-    // encodeURIComponent handles characters like '/', '&', '+', etc.
-    const encodedMpn = encodeURIComponent(mpn);
-    return `${baseUrl}${encodedMpn}`;
-  };
-
   const getFindChipsUrl = (mpn) => {
     const baseUrl = "https://www.findchips.com/search/";
     // encodeURIComponent handles characters like '/', '&', '+', etc.
@@ -571,7 +564,6 @@ const PartModal = ({ show, onHide, part: initialPart, allParts = [], currentPart
           {part && part.mpn && (
             <>
               <a href={getFindChipsUrl(part.mpn)} target="_blank" rel="noreferrer" className="btn btn-sm btn-primary text-nowrap">Findchips</a>
-              <a href={getNetComponentsUrl(part.mpn)} target="_blank" rel="noreferrer" className="btn btn-sm btn-primary text-nowrap">netCOMPONENTS</a>
             </>
           )}
         </div>

@@ -117,6 +117,10 @@
   height: 100%;
 }
 
+.ic-modal .modal-body .part-image-toolbar {
+  height: auto;
+}
+
 .modal-body .flex-fill {
   flex: 1 1 auto;
 }

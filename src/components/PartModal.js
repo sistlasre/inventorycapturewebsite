@@ -233,17 +233,17 @@ const PartModal = ({ show, onHide, part: initialPart, allParts = [], currentPart
     }));
   };
 
-  const handleRequestMorePhotos = async () => {
+  const handleReviewStatusChange = async (reviewStatus) => {
     setUpdateLoading(true);
     try {
-        await apiService.updatePart(part.partId, { reviewStatus: 'more_photos_requested' });
-        const updatedPart = { ...part, status: 'more_photos_requested', reviewStatus: 'more_photos_requested' };
+        await apiService.updatePart(part.partId, { reviewStatus });
+        const updatedPart = { ...part, status: reviewStatus, reviewStatus };
         setPart(updatedPart);
         if (onPartChange) {
             onPartChange(null, updatedPart);
         }
     } catch (error) {
-        console.error('Failed to update the reviewStatus when requesting more photos', error);
+        console.error('Failed to update the reviewStatus', error);
     } finally {
         setUpdateLoading(false);
     }
@@ -631,10 +631,45 @@ const PartModal = ({ show, onHide, part: initialPart, allParts = [], currentPart
                 <Card.Body>
                   {getCurrentImage() ? (
                     <div>
-                      {/* Image Header with Navigation */}
-                      <div className="d-flex justify-content-between align-items-center mb-2">
+                      {/* Image Header with Review Actions */}
+                      <div className="part-image-toolbar d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
                         <h6 className="mb-0">Images ({part.images.length})</h6>
-                        <div className="d-flex align-items-center gap-2">
+                        <div className="part-image-toolbar d-flex align-items-center flex-wrap gap-2">
+                          {part.status && part.status !== 'scrap' && (
+                            <Button
+                              variant="outline-danger"
+                              size="sm"
+                              onClick={() => handleReviewStatusChange('scrap')}
+                              disabled={updateLoading}
+                            >
+                              Mark as Scrap
+                            </Button>
+                          )}
+                          {part.status && part.status !== 'more_photos_requested' && (
+                            <Button
+                              variant="outline-secondary"
+                              size="sm"
+                              onClick={() => handleReviewStatusChange('more_photos_requested')}
+                              disabled={updateLoading}
+                            >
+                              {updateLoading ? 'Updating...' : 'Request More Photos'}
+                            </Button>
+                          )}
+                          <a
+                            href={getCurrentImage().uri + `?v=${currentTimestamp}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="btn btn-outline-primary btn-sm"
+                            title="View Full Image"
+                          >
+                            View Full Image
+                          </a>
+                        </div>
+                      </div>
+
+                      {/* Image Controls and Navigation */}
+                      <div className="part-image-toolbar d-flex justify-content-center align-items-center flex-wrap gap-2 mb-2">
+                        <div className="part-image-toolbar d-flex justify-content-center align-items-center flex-wrap gap-2">
                           {part.images.length > 1 && (
                             <div>
                               <Button
@@ -699,28 +734,6 @@ const PartModal = ({ show, onHide, part: initialPart, allParts = [], currentPart
                             </span>
                           </div>
 
-                        </div>
-                        <div>
-                            {part.status && part.status != 'more_photos_requested' && (
-                                <Button
-                                  variant="outline-secondary"
-                                  size="sm"
-                                  className="me-2"
-                                  onClick={handleRequestMorePhotos}
-                                  disabled={updateLoading}
-                                >
-                                  {updateLoading ? 'Requesting...' : 'Request More Photos'}
-                                </Button>
-                            )}
-                            <a
-                              href={getCurrentImage().uri + `?v=${currentTimestamp}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="btn btn-outline-primary btn-sm"
-                              title="View Full Image"
-                            >
-                              View Full Image
-                            </a>
                         </div>
                       </div>
 
